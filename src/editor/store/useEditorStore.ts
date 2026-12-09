@@ -204,42 +204,57 @@ export const useEditorStore = create<EditorState>((set) => ({
         }),
 
     updateWidgetSize: (instanceId, width, height) =>
-        set((state) => ({
-            project: {
-                ...state.project,
+        set((state) => {
+            // Reject invalid dimensions.
+            if (
+                !Number.isFinite(width) ||
+                !Number.isFinite(height) ||
+                width <= 0 ||
+                height <= 0
+            ) {
+                return state;
+            }
 
-                scenes: state.project.scenes.map((scene) => ({
-                    ...scene,
+            // Find the requested widget instance.
+            const instance = state.project.scenes
+                .flatMap((scene) => scene.widgetInstances)
+                .find((instance) => instance.id === instanceId);
 
-                    widgetInstances: scene.widgetInstances.map((instance) => {
-                        if (instance.id !== instanceId) {
-                            return instance;
-                        }
+            // Prevent updates to missing or locked widgets.
+            if (!instance || instance.locked) {
+                return state;
+            }
 
-                        // Prevent resizing locked widgets.
-                        if (instance.locked) {
-                            return instance;
-                        }
+            // Skip updates when dimensions have not changed.
+            if (
+                instance.size.width === width &&
+                instance.size.height === height
+            ) {
+                return state;
+            }
 
-                        if (!Number.isFinite(width) || !Number.isFinite(height)) {
-                            return instance;
-                        }
-
-                        if (width <= 0 || height <= 0) {
-                            return instance;
-                        }
-
-                        return {
-                            ...instance,
-                            size: {
-                                width,
-                                height,
-                            },
-                        };
-                    }),
-                })),
-            },
-        })),
+            // Update only the requested widget instance.
+            return {
+                project: {
+                    ...state.project,
+                    scenes: state.project.scenes.map((scene) => ({
+                        ...scene,
+                        widgetInstances: scene.widgetInstances.map(
+                            (widgetInstance) =>
+                                widgetInstance.id === instanceId
+                                    ? {
+                                        ...widgetInstance,
+                                        size: {
+                                            width,
+                                            height,
+                                        },
+                                    }
+                                    : widgetInstance
+                        ),
+                    })),
+                },
+            };
+        }),
 
     updateWidgetBounds: (instanceId, x, y, width, height) =>
         set((state) => {
