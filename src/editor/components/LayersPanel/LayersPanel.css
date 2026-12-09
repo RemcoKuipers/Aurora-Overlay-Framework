@@ -137,3 +137,32 @@
     outline: 2px solid #3b82f6;
     outline-offset: -2px;
 }
+
+/* Widget locking control. */
+.layers-panel__lock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+
+    padding: 0;
+    background: transparent;
+    border: none;
+
+    color: inherit;
+    font-size: 15px;
+
+    cursor: pointer;
+}
+
+.layers-panel__lock:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.layers-panel__lock:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+}

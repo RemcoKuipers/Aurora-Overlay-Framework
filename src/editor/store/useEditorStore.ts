@@ -14,6 +14,7 @@ interface EditorState {
     setGridSize: (size: number) => void;
     selectedWidgetInstanceId: string | null;
     toggleWidgetVisibility: (instanceId: string) => void;
+    toggleWidgetLock: (instanceId: string) => void;
     moveWidgetForward: (instanceId: string) => void;
     moveWidgetBackward: (instanceId: string) => void;
     selectWidgetInstance: (id: string) => void;
@@ -38,7 +39,6 @@ interface EditorState {
         width: number,
         height: number
     ) => void;
-
 
 
     addWidget: (widgetType: WidgetType,
@@ -310,7 +310,6 @@ export const useEditorStore = create<EditorState>((set) => ({
             }
 
 
-
             // Toggle visibility without mutating existing state.
             return {
                 project: {
@@ -323,6 +322,37 @@ export const useEditorStore = create<EditorState>((set) => ({
                                     ? {
                                         ...widgetInstance,
                                         visible: !widgetInstance.visible,
+                                    }
+                                    : widgetInstance
+                        ),
+                    })),
+                },
+            };
+        }),
+
+    toggleWidgetLock: (instanceId) =>
+        set((state) => {
+            // Find the widget instance.
+            const instance = state.project.scenes
+                .flatMap((scene) => scene.widgetInstances)
+                .find((instance) => instance.id === instanceId);
+
+            if (!instance) {
+                return state;
+            }
+
+            // Toggle the locked state without mutating the project.
+            return {
+                project: {
+                    ...state.project,
+                    scenes: state.project.scenes.map((scene) => ({
+                        ...scene,
+                        widgetInstances: scene.widgetInstances.map(
+                            (widgetInstance) =>
+                                widgetInstance.id === instanceId
+                                    ? {
+                                        ...widgetInstance,
+                                        locked: !widgetInstance.locked,
                                     }
                                     : widgetInstance
                         ),

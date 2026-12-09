@@ -97,6 +97,11 @@ export function useWidgetDrag(
             selectWidgetInstance(instanceId);
         }
 
+        // Prevent dragging locked widgets.
+        if (instance.locked) {
+            return;
+        }
+
         // Bewaar de oorspronkelijke positie
         dragRef.current = {
             instanceId,

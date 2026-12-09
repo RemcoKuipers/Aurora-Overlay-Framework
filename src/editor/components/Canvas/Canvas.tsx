@@ -267,6 +267,7 @@ export function Canvas() {
 
                             {/* Resize handle voor geselecteerde widgets */}
                             {selectedWidgetInstanceId === instance.id &&
+                                !instance.locked &&
                                 RESIZE_DIRECTIONS.map((direction) => (
                                     <div
                                         key={direction}

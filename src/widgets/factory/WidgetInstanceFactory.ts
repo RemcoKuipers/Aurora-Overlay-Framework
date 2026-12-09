@@ -49,6 +49,7 @@ export function createWidgetInstance(
         },
         layer: 1,
         visible: true,
+        locked: false,
         opacity: 1
     };
 }

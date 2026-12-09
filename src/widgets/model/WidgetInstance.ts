@@ -15,5 +15,6 @@ export interface WidgetInstance {
     size: Size;
     layer: number;
     visible: boolean;
+    locked: boolean;
     opacity: number;
 }

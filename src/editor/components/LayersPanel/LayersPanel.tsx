@@ -33,7 +33,15 @@ export function LayersPanel() {
         (state) => state.moveWidgetBackward
     );
 
+    const toggleWidgetLock = useEditorStore(
+        (state) => state.toggleWidgetLock
+    );
+
     const activeScene = project.scenes[0];
+
+    const selectedInstance = activeScene?.widgetInstances.find(
+        (instance) => instance.id === selectedWidgetInstanceId
+    );
 
     function handleReturnToCanvas() {
         if (!selectedWidgetInstanceId || !activeScene) {
@@ -44,7 +52,8 @@ export function LayersPanel() {
             (instance) => instance.id === selectedWidgetInstanceId
         );
 
-        if (!instance) {
+        // Prevent repositioning locked widgets.
+        if (!instance || instance.locked) {
             return;
         }
 
@@ -113,6 +122,17 @@ export function LayersPanel() {
                     {instance.visible ? "👁" : "🚫"}
                 </button>
 
+                    <button
+                        type="button"
+                        className="layers-panel__lock"
+                        onClick={() => toggleWidgetLock(instance.id)}
+                        aria-label={`${instance.locked ? "Unlock" : "Lock"} ${widget.type}`}
+                        aria-pressed={instance.locked}
+                        title={instance.locked ? "Unlock widget" : "Lock widget"}
+                    >
+                        {instance.locked ? "🔒" : "🔓"}
+                    </button>
+
                 <button
                     type="button"
                     className="layers-panel__order-button"
@@ -143,7 +163,12 @@ export function LayersPanel() {
         type="button"
         className="layers-panel__return-button"
         onClick={handleReturnToCanvas}
-        disabled={!selectedWidgetInstanceId}
+        disabled={!selectedInstance || selectedInstance.locked}
+        title={
+            selectedInstance?.locked
+                ? "Unlock the widget to change its position"
+                : "Return the selected widget to the canvas"
+        }
     >
         ↩ Return to Canvas
     </button>

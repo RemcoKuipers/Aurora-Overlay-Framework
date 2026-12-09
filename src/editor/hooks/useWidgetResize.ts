@@ -89,6 +89,11 @@ export function useWidgetResize(
             return;
         }
 
+        // Prevent resizing locked widgets.
+        if (instance.locked) {
+            return;
+        }
+
         const stageRect = stage.getBoundingClientRect();
 
         if (

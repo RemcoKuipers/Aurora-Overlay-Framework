@@ -30,6 +30,7 @@ export function createDemoProject(): Project {
                 },
                 layer: 1,
                 visible: true,
+                locked: false,
                 opacity: 1,
             },
         ],
