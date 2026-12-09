@@ -15,9 +15,21 @@ import type {WidgetType} from "../../../widgets/model/WidgetType.ts";
 import type {CanvasInteraction} from "../../model/CanvasInteraction.ts";
 
 import "./Canvas.css";
+import type {ResizeDirection} from "../../model/ResizeDirection.ts";
 
 const CANVAS_WIDTH = 1920;
 const CANVAS_HEIGHT = 1080;
+
+const RESIZE_DIRECTIONS: ResizeDirection[] = [
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+];
 
 function isWidgetType(value: string): value is WidgetType {
     return [
@@ -254,45 +266,36 @@ export function Canvas() {
                             <WidgetRenderer widget={widget}/>
 
                             {/* Resize handle voor geselecteerde widgets */}
-                            {selectedWidgetInstanceId === instance.id && (
-                                <div
-                                    className="canvas-resize-handle"
-
-                                    onPointerDown={(event) => {
-                                        handleResizePointerDown(
-                                            event,
-                                            instance.id,
-                                            "se"
-                                        );
-                                    }}
-
-                                    onPointerMove={(event) => {
-                                        event.stopPropagation();
-
-                                        handleResizePointerMove(
-                                            event
-                                        );
-                                    }}
-
-                                    onPointerUp={(event) => {
-                                        event.stopPropagation();
-
-                                        handleResizePointerUp(
-                                            event
-                                        );
-                                    }}
-
-                                    onPointerCancel={(event) => {
-                                        event.stopPropagation();
-
-                                        handleResizePointerCancel();
-                                    }}
-
-                                    onClick={(event) => {
-                                        event.stopPropagation();
-                                    }}
-                                />
-                            )}
+                            {selectedWidgetInstanceId === instance.id &&
+                                RESIZE_DIRECTIONS.map((direction) => (
+                                    <div
+                                        key={direction}
+                                        className={`canvas-resize-handle canvas-resize-handle--${direction}`}
+                                        onPointerDown={(event) => {
+                                            handleResizePointerDown(
+                                                event,
+                                                instance.id,
+                                                direction
+                                            );
+                                        }}
+                                        onPointerMove={(event) => {
+                                            event.stopPropagation();
+                                            handleResizePointerMove(event);
+                                        }}
+                                        onPointerUp={(event) => {
+                                            event.stopPropagation();
+                                            handleResizePointerUp(event);
+                                        }}
+                                        onPointerCancel={(event) => {
+                                            event.stopPropagation();
+                                            handleResizePointerCancel();
+                                        }}
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                        }}
+                                    />
+                                ))
+                            }
                         </div>
                     );
                 })}

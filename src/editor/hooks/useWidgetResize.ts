@@ -158,13 +158,27 @@ export function useWidgetResize(
             CANVAS_HEIGHT / resize.stageHeight;
 
         // Bereken de nieuwe afmetingen
-        const newWidth = Math.round(
-            resize.startWidth + deltaX * scaleX
-        );
+        const isWest = resize.direction.includes("w");
+        const isEast = resize.direction.includes("e");
 
-        const newHeight = Math.round(
-            resize.startHeight + deltaY * scaleY
-        );
+        const horizontalDelta = Math.round(deltaX * scaleX);
+
+        const newWidth = isWest
+            ? resize.startWidth - horizontalDelta
+            : isEast
+                ? resize.startWidth + horizontalDelta
+                : resize.startWidth;
+
+        const isNorth = resize.direction.includes("n");
+        const isSouth = resize.direction.includes("s");
+
+        const verticalDelta = Math.round(deltaY * scaleY);
+
+        const newHeight = isNorth
+            ? resize.startHeight - verticalDelta
+            : isSouth
+                ? resize.startHeight + verticalDelta
+                : resize.startHeight;
 
         // Voorkom te kleine widgets
         const constrainedWidth = Math.max(
@@ -198,12 +212,20 @@ export function useWidgetResize(
             )
             : constrainedHeight;
 
+        const finalX = isWest
+            ? resize.startWidgetX + resize.startWidth - finalWidth
+            : resize.startWidgetX;
+
+        const finalY = isNorth
+            ? resize.startWidgetY + resize.startHeight - finalHeight
+            : resize.startWidgetY;
+
 
         // Bewaar de meest recente positie en afmetingen
         pendingResizeBoundsRef.current = {
             instanceId: resize.instanceId,
-            x: resize.startWidgetX,
-            y: resize.startWidgetY,
+            x: finalX,
+            y: finalY,
             width: finalWidth,
             height: finalHeight,
         };

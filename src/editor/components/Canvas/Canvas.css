@@ -78,18 +78,82 @@
     cursor: grabbing;
 }
 
+/* Algemene styling voor alle resize handles */
 .canvas-resize-handle {
     position: absolute;
-    right: -6px;
-    bottom: -6px;
+    width: 10px;
+    height: 10px;
 
-    width: 12px;
-    height: 12px;
-
-    background-color: #ffffff;
+    background: #ffffff;
     border: 2px solid #3b82f6;
-    border-radius: 3px;
+    border-radius: 2px;
 
-    cursor: nwse-resize;
+    box-sizing: border-box;
     z-index: 10;
+
+    touch-action: none;
+}
+
+/* Linksboven */
+.canvas-resize-handle--nw {
+    top: 0;
+    left: 0;
+    transform: translate(-50%, -50%);
+    cursor: nwse-resize;
+}
+
+/* Middenboven */
+.canvas-resize-handle--n {
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    cursor: ns-resize;
+}
+
+/* Rechtsboven */
+.canvas-resize-handle--ne {
+    top: 0;
+    right: 0;
+    transform: translate(50%, -50%);
+    cursor: nesw-resize;
+}
+
+/* Middenrechts */
+.canvas-resize-handle--e {
+    top: 50%;
+    right: 0;
+    transform: translate(50%, -50%);
+    cursor: ew-resize;
+}
+
+/* Rechtsonder */
+.canvas-resize-handle--se {
+    bottom: 0;
+    right: 0;
+    transform: translate(50%, 50%);
+    cursor: nwse-resize;
+}
+
+/* Middenonder */
+.canvas-resize-handle--s {
+    bottom: 0;
+    left: 50%;
+    transform: translate(-50%, 50%);
+    cursor: ns-resize;
+}
+
+/* Linksonder */
+.canvas-resize-handle--sw {
+    bottom: 0;
+    left: 0;
+    transform: translate(-50%, 50%);
+    cursor: nesw-resize;
+}
+
+/* Middenlinks */
+.canvas-resize-handle--w {
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    cursor: ew-resize;
 }
