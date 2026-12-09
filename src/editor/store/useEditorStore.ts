@@ -272,30 +272,52 @@ export const useEditorStore = create<EditorState>((set) => ({
             newInstance.position = position;
         }
 
-        set((state) => ({
-            project: {
-                ...state.project,
+        set((state) => {
+            // Get the active scene.
+            const activeScene = state.project.scenes[0];
 
-                widgets: [
-                    ...state.project.widgets,
-                    newWidget,
-                ],
+            if (!activeScene) {
+                return state;
+            }
 
-                scenes: state.project.scenes.map((scene, index) => {
-                    if (index !== 0) {
-                        return scene;
-                    }
+            // Find the highest layer in the active scene.
+            const highestLayer = activeScene.widgetInstances.reduce(
+                (highest, instance) => Math.max(highest, instance.layer),
+                0
+            );
 
-                    return {
-                        ...scene,
-                        widgetInstances: [
-                            ...scene.widgetInstances,
-                            newInstance,
-                        ],
-                    }
-                })
-            },
-            selectedWidgetInstanceId: newInstance.id,
-        }));
+            // Place the new widget above all existing widgets.
+            const instanceWithLayer = {
+                ...newInstance,
+                layer: highestLayer + 1,
+            };
+
+            return {
+                project: {
+                    ...state.project,
+
+                    widgets: [
+                        ...state.project.widgets,
+                        newWidget,
+                    ],
+
+                    scenes: state.project.scenes.map((scene, index) => {
+                        if (index !== 0) {
+                            return scene;
+                        }
+
+                        return {
+                            ...scene,
+                            widgetInstances: [
+                                ...scene.widgetInstances,
+                                instanceWithLayer,
+                            ],
+                        };
+                    }),
+                },
+
+                selectedWidgetInstanceId: instanceWithLayer.id,
+            };
+        });
     },
 }));
