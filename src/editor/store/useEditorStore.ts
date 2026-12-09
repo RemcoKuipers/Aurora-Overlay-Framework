@@ -166,7 +166,8 @@ export const useEditorStore = create<EditorState>((set) => ({
                 .flatMap((scene) => scene.widgetInstances)
                 .find((instance) => instance.id === instanceId);
 
-            if (!instance) {
+            // Prevent position changes to locked widgets.
+            if (!instance || instance.locked) {
                 return state;
             }
 
@@ -215,6 +216,11 @@ export const useEditorStore = create<EditorState>((set) => ({
                             return instance;
                         }
 
+                        // Prevent resizing locked widgets.
+                        if (instance.locked) {
+                            return instance;
+                        }
+
                         if (!Number.isFinite(width) || !Number.isFinite(height)) {
                             return instance;
                         }
@@ -254,7 +260,8 @@ export const useEditorStore = create<EditorState>((set) => ({
                 .flatMap((scene) => scene.widgetInstances)
                 .find((instance) => instance.id === instanceId);
 
-            if (!instance) {
+            // Prevent changes to the bounds of locked widgets.
+            if (!instance || instance.locked) {
                 return state;
             }
 
