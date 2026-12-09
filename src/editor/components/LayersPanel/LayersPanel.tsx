@@ -94,7 +94,7 @@ export function LayersPanel() {
                 onClick={handleReturnToCanvas}
                 disabled={!selectedWidgetInstanceId}
             >
-                ↩ Back To Canvas
+                ↩ Return to Canvas
             </button>
         </section>
     );
