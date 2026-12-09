@@ -1,6 +1,9 @@
 import {useEditorStore} from "../../store/useEditorStore.ts";
 import "./LayersPanel.css";
 
+const CANVAS_WIDTH = 1920;
+const CANVAS_HEIGHT = 1080;
+
 export function LayersPanel() {
     const project = useEditorStore(
         (state) => state.project
@@ -14,43 +17,85 @@ export function LayersPanel() {
         (state) => state.selectWidgetInstance
     );
 
+    const updateWidgetPosition = useEditorStore(
+        (state) => state.updateWidgetPosition
+    )
+
     const activeScene = project.scenes[0];
+
+    function handleReturnToCanvas() {
+        if (!selectedWidgetInstanceId || !activeScene) {
+            return;
+        }
+
+        const instance = activeScene.widgetInstances.find(
+            (instance) => instance.id === selectedWidgetInstanceId
+        );
+
+        if (!instance) {
+            return;
+        }
+
+        const {x, y} = instance.position;
+        const {width, height} = instance.size;
+
+        const maxX = Math.max(0, CANVAS_WIDTH - width);
+        const maxY = Math.max(0, CANVAS_HEIGHT - height);
+
+        const newX = Math.max(0, Math.min(x, maxX));
+        const newY = Math.max(0, Math.min(y, maxY));
+
+        if (newX === x && newY === y) {
+            return;
+        }
+
+        updateWidgetPosition(instance.id, newX, newY);
+    }
 
     return (
         <section className="layers-panel">
-        <h2 className="layers-panel__title">Layers</h2>
+            <h2 className="layers-panel__title">Layers</h2>
 
             <div className="layers-panel__list">
-        {activeScene?.widgetInstances.map((instance) => {
-            const widget = project.widgets.find(
-                (widget) => widget.id === instance.widgetId
-            );
+                {activeScene?.widgetInstances.map((instance) => {
+                    const widget = project.widgets.find(
+                        (widget) => widget.id === instance.widgetId
+                    );
 
-            if (!widget) {
-                return null;
-            }
+                    if (!widget) {
+                        return null;
+                    }
 
-            const isSelected =
-                selectedWidgetInstanceId === instance.id;
+                    const isSelected =
+                        selectedWidgetInstanceId === instance.id;
 
-            return (
-                <button
-                    key={instance.id}
-            type="button"
-            className={`layers-panel__item ${
-                isSelected
-                    ? "layers-panel__item--selected"
-                    : ""
-            }`}
-            onClick={() => selectWidgetInstance(instance.id)}
-        >
+                    return (
+                        <button
+                            key={instance.id}
+                            type="button"
+                            className={`layers-panel__item ${
+                                isSelected
+                                    ? "layers-panel__item--selected"
+                                    : ""
+                            }`}
+                            onClick={() => selectWidgetInstance(instance.id)}
+                        >
             <span className="layers-panel__name">
                 {widget.type}
                 </span>
-                </button>
-        );
-        })}
-    </div>
-    </section>
-);
+                        </button>
+                    );
+                })}
+            </div>
+
+            <button
+                type="button"
+                className="layers-panel__return-button"
+                onClick={handleReturnToCanvas}
+                disabled={!selectedWidgetInstanceId}
+            >
+                ↩ Back To Canvas
+            </button>
+        </section>
+    );
 }
