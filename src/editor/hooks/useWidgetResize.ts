@@ -4,13 +4,21 @@ import type {PointerEvent, RefObject} from "react";
 import {useEditorStore} from "../store/useEditorStore.ts";
 import {snapToGrid} from "../utils/snapToGrid.ts";
 import type {CanvasInteraction} from "../model/CanvasInteraction.ts";
+import type {ResizeDirection} from "../model/ResizeDirection.ts";
 
 type ResizeState = {
     instanceId: string;
+    direction: ResizeDirection;
+
     startPointerX: number;
     startPointerY: number;
+
+    startWidgetX: number;
+    startWidgetY: number;
+
     startWidth: number;
     startHeight: number;
+
     stageWidth: number;
     stageHeight: number;
 };
@@ -53,7 +61,8 @@ export function useWidgetResize(
 
     function handleResizePointerDown(
         event: PointerEvent<HTMLDivElement>,
-        instanceId: string
+        instanceId: string,
+        direction: ResizeDirection
     ) {
         if (event.button !== 0) {
             return;
@@ -90,10 +99,17 @@ export function useWidgetResize(
         // Bewaar de oorspronkelijke afmetingen
         resizeRef.current = {
             instanceId,
+            direction,
+
             startPointerX: event.clientX,
             startPointerY: event.clientY,
+
+            startWidgetX: instance.position.x,
+            startWidgetY: instance.position.y,
+
             startWidth: instance.size.width,
             startHeight: instance.size.height,
+
             stageWidth: stageRect.width,
             stageHeight: stageRect.height,
         };

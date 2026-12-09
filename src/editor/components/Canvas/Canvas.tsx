@@ -261,7 +261,8 @@ export function Canvas() {
                                     onPointerDown={(event) => {
                                         handleResizePointerDown(
                                             event,
-                                            instance.id
+                                            instance.id,
+                                            "se"
                                         );
                                     }}
 

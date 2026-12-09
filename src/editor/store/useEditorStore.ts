@@ -29,6 +29,14 @@ interface EditorState {
         height: number
     ) => void;
 
+    updateWidgetBounds: (
+        instanceId: string,
+        x: number,
+        y: number,
+        width: number,
+        height: number
+    ) => void;
+
 
     addWidget: (widgetType: WidgetType,
                 position?: { x: number, y: number }
@@ -161,6 +169,68 @@ export const useEditorStore = create<EditorState>((set) => ({
             },
         })),
 
+    updateWidgetBounds: (instanceId, x, y, width, height) =>
+        set((state) => {
+            // Controleer of alle waarden geldig zijn
+            if (
+                !Number.isFinite(x) ||
+                !Number.isFinite(y) ||
+                !Number.isFinite(width) ||
+                !Number.isFinite(height) ||
+                width <= 0 ||
+                height <= 0
+            ) {
+                return state;
+            }
+
+            // Zoek de widgetinstantie
+            const instance = state.project.scenes
+                .flatMap((scene) => scene.widgetInstances)
+                .find((instance) => instance.id === instanceId);
+
+            if (!instance) {
+                return state;
+            }
+
+            // Voorkom onnodige updates
+            if (
+                instance.position.x === x &&
+                instance.position.y === y &&
+                instance.size.width === width &&
+                instance.size.height === height
+            ) {
+                return state;
+            }
+
+            // Werk positie en afmetingen tegelijkertijd bij
+            return {
+                project: {
+                    ...state.project,
+                    scenes: state.project.scenes.map((scene) => ({
+                        ...scene,
+                        widgetInstances: scene.widgetInstances.map(
+                            (widgetInstance) => {
+                                if (widgetInstance.id !== instanceId) {
+                                    return widgetInstance;
+                                }
+
+                                return {
+                                    ...widgetInstance,
+                                    position: {
+                                        x,
+                                        y,
+                                    },
+                                    size: {
+                                        width,
+                                        height,
+                                    },
+                                };
+                            }
+                        ),
+                    })),
+                },
+            };
+        }),
 
     addWidget: (widgetType, position?: { x: number; y: number }) => {
         const newWidget = createWidget(widgetType);
