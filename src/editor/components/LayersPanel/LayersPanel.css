@@ -1,0 +1,45 @@
+.layers-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+
+.layers-panel__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.layers-panel__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.layers-panel__item {
+    width: 100%;
+    padding: 10px 12px;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.layers-panel__item:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.layers-panel__item--selected {
+    background: rgba(59, 130, 246, 0.12);
+    border-color: #3b82f6;
+}
+
+.layers-panel__name {
+    font-size: 13px;
+    text-transform: capitalize;
+}
