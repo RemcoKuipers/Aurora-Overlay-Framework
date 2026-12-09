@@ -23,8 +23,10 @@ type ResizeState = {
     stageHeight: number;
 };
 
-type PendingResizeSize = {
+type PendingResizeBounds = {
     instanceId: string;
+    x: number;
+    y: number;
     width: number;
     height: number;
 };
@@ -46,8 +48,8 @@ export function useWidgetResize(
         (state) => state.canvasSettings
     );
 
-    const updateWidgetSize = useEditorStore(
-        (state) => state.updateWidgetSize
+    const updateWidgetBounds = useEditorStore(
+        (state) => state.updateWidgetBounds
     );
 
     const activeScene = project.scenes[0];
@@ -56,8 +58,8 @@ export function useWidgetResize(
 
     const resizeFrameRef = useRef<number | null>(null);
 
-    const pendingResizeSizeRef =
-        useRef<PendingResizeSize | null>(null);
+    const pendingResizeBoundsRef =
+        useRef<PendingResizeBounds | null>(null);
 
     function handleResizePointerDown(
         event: PointerEvent<HTMLDivElement>,
@@ -196,9 +198,12 @@ export function useWidgetResize(
             )
             : constrainedHeight;
 
-        // Bewaar de meest recente afmetingen
-        pendingResizeSizeRef.current = {
+
+        // Bewaar de meest recente positie en afmetingen
+        pendingResizeBoundsRef.current = {
             instanceId: resize.instanceId,
+            x: resize.startWidgetX,
+            y: resize.startWidgetY,
             width: finalWidth,
             height: finalHeight,
         };
@@ -208,29 +213,27 @@ export function useWidgetResize(
             return;
         }
 
-        resizeFrameRef.current = requestAnimationFrame(
-            () => {
-                resizeFrameRef.current = null;
+        resizeFrameRef.current = requestAnimationFrame(() => {
+            resizeFrameRef.current = null;
 
-                const pendingSize =
-                    pendingResizeSizeRef.current;
+            const pendingBounds = pendingResizeBoundsRef.current;
+            pendingResizeBoundsRef.current = null;
 
-                pendingResizeSizeRef.current = null;
-
-                if (
-                    !pendingSize ||
-                    interactionRef.current !== "resizing"
-                ) {
-                    return;
-                }
-
-                updateWidgetSize(
-                    pendingSize.instanceId,
-                    pendingSize.width,
-                    pendingSize.height
-                );
+            if (
+                !pendingBounds ||
+                interactionRef.current !== "resizing"
+            ) {
+                return;
             }
-        );
+
+            updateWidgetBounds(
+                pendingBounds.instanceId,
+                pendingBounds.x,
+                pendingBounds.y,
+                pendingBounds.width,
+                pendingBounds.height
+            );
+        });
     }
 
     function handleResizePointerUp(
@@ -240,43 +243,29 @@ export function useWidgetResize(
             return;
         }
 
-        // Annuleer een ingepland animation frame
         if (resizeFrameRef.current !== null) {
-            cancelAnimationFrame(
-                resizeFrameRef.current
-            );
-
+            cancelAnimationFrame(resizeFrameRef.current);
             resizeFrameRef.current = null;
         }
 
-        // Haal de definitieve afmetingen op
-        const pendingSize =
-            pendingResizeSizeRef.current;
+        const pendingBounds = pendingResizeBoundsRef.current;
+        pendingResizeBoundsRef.current = null;
 
-        pendingResizeSizeRef.current = null;
-
-        // Beëindig resizing
         resizeRef.current = null;
         interactionRef.current = "idle";
 
-        // Sla de laatste afmetingen op
-        if (pendingSize) {
-            updateWidgetSize(
-                pendingSize.instanceId,
-                pendingSize.width,
-                pendingSize.height
+        if (pendingBounds) {
+            updateWidgetBounds(
+                pendingBounds.instanceId,
+                pendingBounds.x,
+                pendingBounds.y,
+                pendingBounds.width,
+                pendingBounds.height
             );
         }
 
-        // Geef Pointer Capture vrij
-        if (
-            event.currentTarget.hasPointerCapture(
-                event.pointerId
-            )
-        ) {
-            event.currentTarget.releasePointerCapture(
-                event.pointerId
-            );
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId);
         }
     }
 
@@ -289,7 +278,7 @@ export function useWidgetResize(
             resizeFrameRef.current = null;
         }
 
-        pendingResizeSizeRef.current = null;
+        pendingResizeBoundsRef.current = null;
         resizeRef.current = null;
 
         if (interactionRef.current === "resizing") {
@@ -308,7 +297,7 @@ export function useWidgetResize(
                 resizeFrameRef.current = null;
             }
 
-            pendingResizeSizeRef.current = null;
+            pendingResizeBoundsRef.current = null;
             resizeRef.current = null;
 
             if (
