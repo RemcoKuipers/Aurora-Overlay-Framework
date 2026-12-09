@@ -103,3 +103,37 @@
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+/* Controls for changing widget stacking order. */
+.layers-panel__order-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    width: 28px;
+    height: 36px;
+
+    padding: 0;
+    background: transparent;
+    border: none;
+
+    color: inherit;
+    font-size: 11px;
+
+    cursor: pointer;
+}
+
+.layers-panel__order-button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.layers-panel__order-button:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+}
+
+.layers-panel__order-button:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+}

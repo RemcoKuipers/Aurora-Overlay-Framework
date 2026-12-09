@@ -14,6 +14,8 @@ interface EditorState {
     setGridSize: (size: number) => void;
     selectedWidgetInstanceId: string | null;
     toggleWidgetVisibility: (instanceId: string) => void;
+    moveWidgetForward: (instanceId: string) => void;
+    moveWidgetBackward: (instanceId: string) => void;
     selectWidgetInstance: (id: string) => void;
     clearSelection: () => void;
 
@@ -42,6 +44,69 @@ interface EditorState {
     addWidget: (widgetType: WidgetType,
                 position?: { x: number, y: number }
     ) => void;
+}
+
+function moveWidgetLayer(
+    project: Project,
+    instanceId: string,
+    direction: "forward" | "backward"
+): Project {
+    const scenes = project.scenes.map((scene) => {
+        const instances = scene.widgetInstances;
+
+        const current = instances.find(
+            (instance) => instance.id === instanceId
+        );
+
+        if (!current) {
+            return scene;
+        }
+
+        // Sort by layer to determine the visual stacking order.
+        const sorted = [...instances].sort(
+            (a, b) => a.layer - b.layer
+        );
+
+        const currentIndex = sorted.findIndex(
+            (instance) => instance.id === instanceId
+        );
+
+        const targetIndex = direction === "forward"
+            ? currentIndex + 1
+            : currentIndex - 1;
+
+        // Keep the widget within the existing layer stack.
+        if (targetIndex < 0 || targetIndex >= sorted.length) {
+            return scene;
+        }
+
+        // Swap the positions of the two widgets in the stack.
+        [sorted[currentIndex], sorted[targetIndex]] = [
+            sorted[targetIndex],
+            sorted[currentIndex],
+        ];
+
+        // Normalize layer values to keep them unique.
+        const layerById = new Map(
+            sorted.map((instance, index) => [
+                instance.id,
+                index + 1,
+            ])
+        );
+
+        return {
+            ...scene,
+            widgetInstances: instances.map((instance) => ({
+                ...instance,
+                layer: layerById.get(instance.id) ?? instance.layer,
+            })),
+        };
+    });
+
+    return {
+        ...project,
+        scenes,
+    };
 }
 
 export const useEditorStore = create<EditorState>((set) => ({
@@ -244,6 +309,8 @@ export const useEditorStore = create<EditorState>((set) => ({
                 return state;
             }
 
+
+
             // Toggle visibility without mutating existing state.
             return {
                 project: {
@@ -263,6 +330,24 @@ export const useEditorStore = create<EditorState>((set) => ({
                 },
             };
         }),
+
+    moveWidgetForward: (instanceId) =>
+        set((state) => ({
+            project: moveWidgetLayer(
+                state.project,
+                instanceId,
+                "forward"
+            ),
+        })),
+
+    moveWidgetBackward: (instanceId) =>
+        set((state) => ({
+            project: moveWidgetLayer(
+                state.project,
+                instanceId,
+                "backward"
+            ),
+        })),
 
     addWidget: (widgetType, position?: { x: number; y: number }) => {
         const newWidget = createWidget(widgetType);

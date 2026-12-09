@@ -25,6 +25,14 @@ export function LayersPanel() {
         (state) => state.toggleWidgetVisibility
     );
 
+    const moveWidgetForward = useEditorStore(
+        (state) => state.moveWidgetForward
+    );
+
+    const moveWidgetBackward = useEditorStore(
+        (state) => state.moveWidgetBackward
+    );
+
     const activeScene = project.scenes[0];
 
     function handleReturnToCanvas() {
@@ -56,64 +64,90 @@ export function LayersPanel() {
         updateWidgetPosition(instance.id, newX, newY);
     }
 
+    const sortedInstances = [...(activeScene?.widgetInstances ?? [])]
+        .sort((a, b) => b.layer - a.layer);
+
     return (
         <section className="layers-panel">
             <h2 className="layers-panel__title">Layers</h2>
 
             <div className="layers-panel__list">
-                {activeScene?.widgetInstances.map((instance) => {
-                    const widget = project.widgets.find(
-                        (widget) => widget.id === instance.widgetId
-                    );
+                {sortedInstances.map((instance, index) => {
+                const widget = project.widgets.find(
+                (widget) => widget.id === instance.widgetId
+                );
 
-                    if (!widget) {
-                        return null;
-                    }
+                if (!widget) {
+                return null;
+            }
 
-                    const isSelected =
-                        selectedWidgetInstanceId === instance.id;
+                const isSelected =
+                selectedWidgetInstanceId === instance.id;
 
-                    return (
-                        <div
-                            key={instance.id}
-                            className={`layers-panel__item ${
-                                isSelected ? "layers-panel__item--selected" : ""
-                            }`}
-                        >
-                            <button
-                                type="button"
-                                className="layers-panel__select"
-                                onClick={() => selectWidgetInstance(instance.id)}
-                                aria-pressed={isSelected}
-                            >
+                return (
+                <div
+                key={instance.id}
+                 className={`layers-panel__item ${
+                     isSelected ? "layers-panel__item--selected" : ""
+                 }`}
+            >
+                <button
+                    type="button"
+                    className="layers-panel__select"
+                    onClick={() => selectWidgetInstance(instance.id)}
+                    aria-pressed={isSelected}
+                >
         <span className="layers-panel__name">
             {widget.type}
         </span>
-                            </button>
+                </button>
 
-                            <button
-                                type="button"
-                                className="layers-panel__visibility"
-                                onClick={() => toggleWidgetVisibility(instance.id)}
-                                aria-label={`${instance.visible ? "Hide" : "Show"} ${widget.type}`}
-                                aria-pressed={instance.visible}
-                                title={instance.visible ? "Hide widget" : "Show widget"}
-                            >
-                                {instance.visible ? "👁" : "🚫"}
-                            </button>
-                        </div>
-                    );
-                })}
+                <button
+                    type="button"
+                    className="layers-panel__visibility"
+                    onClick={() => toggleWidgetVisibility(instance.id)}
+                    aria-label={`${instance.visible ? "Hide" : "Show"} ${widget.type}`}
+                    aria-pressed={instance.visible}
+                    title={instance.visible ? "Hide widget" : "Show widget"}
+                >
+                    {instance.visible ? "👁" : "🚫"}
+                </button>
+
+                <button
+                    type="button"
+                    className="layers-panel__order-button"
+                    onClick={() => moveWidgetForward(instance.id)}
+                    disabled={index === 0}
+                    aria-label={`Move ${widget.type} forward`}
+                    title="Move forward"
+                >
+                    ▲
+                </button>
+
+                <button
+                    type="button"
+                    className="layers-panel__order-button"
+                    onClick={() => moveWidgetBackward(instance.id)}
+                    disabled={index === sortedInstances.length - 1}
+                    aria-label={`Move ${widget.type} backward`}
+                    title="Move backward"
+                >
+                    ▼
+                </button>
             </div>
+            );
+            })}
+        </div>
 
-            <button
-                type="button"
-                className="layers-panel__return-button"
-                onClick={handleReturnToCanvas}
-                disabled={!selectedWidgetInstanceId}
-            >
-                ↩ Return to Canvas
-            </button>
-        </section>
-    );
+    <button
+        type="button"
+        className="layers-panel__return-button"
+        onClick={handleReturnToCanvas}
+        disabled={!selectedWidgetInstanceId}
+    >
+        ↩ Return to Canvas
+    </button>
+</section>
+)
+    ;
 }
