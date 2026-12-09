@@ -21,6 +21,10 @@ export function LayersPanel() {
         (state) => state.updateWidgetPosition
     )
 
+    const toggleWidgetVisibility = useEditorStore(
+        (state) => state.toggleWidgetVisibility
+    );
+
     const activeScene = project.scenes[0];
 
     function handleReturnToCanvas() {
@@ -70,20 +74,34 @@ export function LayersPanel() {
                         selectedWidgetInstanceId === instance.id;
 
                     return (
-                        <button
+                        <div
                             key={instance.id}
-                            type="button"
                             className={`layers-panel__item ${
-                                isSelected
-                                    ? "layers-panel__item--selected"
-                                    : ""
+                                isSelected ? "layers-panel__item--selected" : ""
                             }`}
-                            onClick={() => selectWidgetInstance(instance.id)}
                         >
-            <span className="layers-panel__name">
-                {widget.type}
-                </span>
-                        </button>
+                            <button
+                                type="button"
+                                className="layers-panel__select"
+                                onClick={() => selectWidgetInstance(instance.id)}
+                                aria-pressed={isSelected}
+                            >
+        <span className="layers-panel__name">
+            {widget.type}
+        </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className="layers-panel__visibility"
+                                onClick={() => toggleWidgetVisibility(instance.id)}
+                                aria-label={`${instance.visible ? "Hide" : "Show"} ${widget.type}`}
+                                aria-pressed={instance.visible}
+                                title={instance.visible ? "Hide widget" : "Show widget"}
+                            >
+                                {instance.visible ? "👁" : "🚫"}
+                            </button>
+                        </div>
                     );
                 })}
             </div>

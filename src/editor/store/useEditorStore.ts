@@ -13,7 +13,7 @@ interface EditorState {
     setSnapToGrid: (enabled: boolean) => void;
     setGridSize: (size: number) => void;
     selectedWidgetInstanceId: string | null;
-
+    toggleWidgetVisibility: (instanceId: string) => void;
     selectWidgetInstance: (id: string) => void;
     clearSelection: () => void;
 
@@ -36,6 +36,7 @@ interface EditorState {
         width: number,
         height: number
     ) => void;
+
 
 
     addWidget: (widgetType: WidgetType,
@@ -226,6 +227,37 @@ export const useEditorStore = create<EditorState>((set) => ({
                                     },
                                 };
                             }
+                        ),
+                    })),
+                },
+            };
+        }),
+
+    toggleWidgetVisibility: (instanceId) =>
+        set((state) => {
+            // Find the widget instance.
+            const instance = state.project.scenes
+                .flatMap((scene) => scene.widgetInstances)
+                .find((instance) => instance.id === instanceId);
+
+            if (!instance) {
+                return state;
+            }
+
+            // Toggle visibility without mutating existing state.
+            return {
+                project: {
+                    ...state.project,
+                    scenes: state.project.scenes.map((scene) => ({
+                        ...scene,
+                        widgetInstances: scene.widgetInstances.map(
+                            (widgetInstance) =>
+                                widgetInstance.id === instanceId
+                                    ? {
+                                        ...widgetInstance,
+                                        visible: !widgetInstance.visible,
+                                    }
+                                    : widgetInstance
                         ),
                     })),
                 },

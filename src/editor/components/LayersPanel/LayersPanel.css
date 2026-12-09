@@ -18,16 +18,13 @@
 }
 
 .layers-panel__item {
+    display: flex;
+    align-items: center;
     width: 100%;
-    padding: 10px 12px;
 
     background: transparent;
     border: 1px solid transparent;
     border-radius: 6px;
-
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
 }
 
 .layers-panel__item:hover {
@@ -37,6 +34,44 @@
 .layers-panel__item--selected {
     background: rgba(59, 130, 246, 0.12);
     border-color: #3b82f6;
+}
+
+.layers-panel__select {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+
+    background: transparent;
+    border: none;
+    color: inherit;
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.layers-panel__visibility {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    background: transparent;
+    border: none;
+    color: inherit;
+
+    cursor: pointer;
+}
+
+.layers-panel__visibility:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.layers-panel__visibility:focus-visible,
+.layers-panel__select:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
 }
 
 .layers-panel__name {
